@@ -185,7 +185,12 @@ h3 { font-size: 1.25rem; font-weight: 800; }
   font-size: 2.6rem; color: rgba(255, 255, 255, .9);
 }
 .program__cover--news { background: linear-gradient(135deg, #3b1d7a, #7c3aed); }
-.program__cover--music { background: linear-gradient(135deg, #12091f, #6d28d9 60%, #c084fc); }
+.program__cover--music { background: radial-gradient(circle at 50% 50%, #3b1d7a, #000 70%); }
+.program__cover { position: relative; overflow: hidden; }
+.program__cover img { position: absolute; inset: 0; margin: auto; height: 100%; width: auto; mix-blend-mode: screen; transition: transform .3s; }
+.program:hover .program__cover img { transform: scale(1.06); }
+.program__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.program__foot .link { font-size: .85rem; }
 .program__cover--events { background: linear-gradient(135deg, #1d1530, #4c1d95); }
 .program__cover--join { background: repeating-linear-gradient(-45deg, #0f0c17 0 12px, #15111f 12px 24px); color: var(--violet-2); }
 .program--join { border-style: dashed; }
