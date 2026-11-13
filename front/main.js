@@ -80,22 +80,79 @@ const WEATHER_CODES = {
   80: ["Chaparrones", "fa-cloud-sun-rain"], 81: ["Chaparrones", "fa-cloud-sun-rain"], 82: ["Chaparrones fuertes", "fa-cloud-showers-heavy"],
   95: ["Tormenta", "fa-cloud-bolt"], 96: ["Tormenta con granizo", "fa-cloud-bolt"], 99: ["Tormenta con granizo", "fa-cloud-bolt"],
 };
-const weatherInfo = (code) => WEATHER_CODES[code] || ["—", "fa-cloud"];
+const NIGHT_ICONS = { "fa-sun": "fa-moon", "fa-cloud-sun": "fa-cloud-moon", "fa-cloud-sun-rain": "fa-cloud-moon-rain" };
+function weatherInfo(code, isDay = true) {
+  const [desc, icon] = WEATHER_CODES[code] || ["—", "fa-cloud"];
+  return [isDay ? desc : desc.replace("Despejado", "Noche despejada"), isDay ? icon : NIGHT_ICONS[icon] || icon];
+}
+
+const WIND_DIRS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+const windDir = (deg) => WIND_DIRS[Math.round(deg / 45) % 8];
+const round = Math.round;
+const hhmm = (iso) => iso.slice(11, 16);
+const setAll = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
 
 async function loadWeather() {
-  $("wCity").textContent = CITY.name;
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}`
-    + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1";
+    + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day"
+    + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day"
+    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max"
+    + "&timezone=auto&forecast_days=7";
   try {
-    const data = await (await fetch(url)).json();
-    const [desc, icon] = weatherInfo(data.current.weather_code);
-    $("wTemp").textContent = Math.round(data.current.temperature_2m);
-    $("wDesc").textContent = desc;
-    $("wIcon").className = `fa-solid ${icon}`;
-    $("wMax").textContent = Math.round(data.daily.temperature_2m_max[0]);
-    $("wMin").textContent = Math.round(data.daily.temperature_2m_min[0]);
+    const { current: c, hourly: h, daily: d } = await (await fetch(url)).json();
+
+    // Ahora (también actualiza la píldora del hero)
+    const [desc, icon] = weatherInfo(c.weather_code, c.is_day);
+    setAll(".js-w-temp", (el) => (el.textContent = round(c.temperature_2m)));
+    setAll(".js-w-desc", (el) => (el.textContent = desc));
+    setAll(".js-w-icon", (el) => {
+      el.classList.remove(...[...el.classList].filter((k) => k.startsWith("fa-") && k !== "fa-solid"));
+      el.classList.add(icon);
+    });
+    $("wFeels").textContent = round(c.apparent_temperature);
+    $("wMax").textContent = round(d.temperature_2m_max[0]);
+    $("wMin").textContent = round(d.temperature_2m_min[0]);
+    $("wHum").textContent = `${c.relative_humidity_2m}%`;
+    $("wWind").textContent = `${round(c.wind_speed_10m)} km/h ${windDir(c.wind_direction_10m)}`;
+    $("wRain").textContent = `${d.precipitation_probability_max[0] ?? 0}%`;
+    $("wUv").textContent = round(d.uv_index_max[0]);
+    $("wSunrise").textContent = hhmm(d.sunrise[0]);
+    $("wSunset").textContent = hhmm(d.sunset[0]);
+    $("wUpdated").textContent = `Actualizado a las ${hhmm(c.time)}`;
+
+    // Próximas 12 horas desde la hora actual
+    const start = h.time.findIndex((t) => t.slice(0, 13) === c.time.slice(0, 13));
+    $("wHours").innerHTML = h.time.slice(start, start + 12).map((t, i) => {
+      const k = start + i;
+      const [, hIcon] = weatherInfo(h.weather_code[k], h.is_day[k]);
+      const rain = h.precipitation_probability[k];
+      return `<div class="hour${i === 0 ? " hour--now" : ""}">
+        <span class="hour__time">${i === 0 ? "Ahora" : hhmm(t)}</span>
+        <i class="fa-solid ${hIcon}"></i>
+        <span class="hour__temp">${round(h.temperature_2m[k])}°</span>
+        <span class="hour__rain">${rain >= 10 ? `${rain}%` : ""}</span>
+      </div>`;
+    }).join("");
+
+    // 7 días con barra de mínima a máxima
+    const lo = Math.min(...d.temperature_2m_min), hi = Math.max(...d.temperature_2m_max);
+    const pct = (t) => ((t - lo) / (hi - lo || 1)) * 100;
+    $("wDays").innerHTML = d.time.map((day, i) => {
+      const [dDesc, dIcon] = weatherInfo(d.weather_code[i]);
+      const name = i === 0 ? "Hoy" : new Date(day + "T12:00").toLocaleDateString("es-AR", { weekday: "long" });
+      const rain = d.precipitation_probability_max[i];
+      const min = d.temperature_2m_min[i], max = d.temperature_2m_max[i];
+      return `<li class="day">
+        <span class="day__name">${name}</span>
+        <i class="fa-solid ${dIcon}" title="${dDesc}"></i>
+        <span class="day__rain">${rain >= 10 ? `<i class="fa-solid fa-droplet"></i> ${rain}%` : ""}</span>
+        <span class="day__min">${round(min)}°</span>
+        <span class="day__bar"><span style="left:${pct(min)}%; right:${100 - pct(max)}%"></span></span>
+        <span class="day__max">${round(max)}°</span>
+      </li>`;
+    }).join("");
   } catch {
-    $("wDesc").textContent = "No se pudo cargar el clima";
+    setAll(".js-w-desc", (el) => (el.textContent = "No se pudo cargar el clima"));
   }
 }
 loadWeather();

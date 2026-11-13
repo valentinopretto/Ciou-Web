@@ -49,12 +49,12 @@
             <a class="btn btn--outline" href="#programas">Programas</a>
           </div>
 
-          <div class="weather" id="weather" aria-live="polite">
-            <i class="fa-solid fa-cloud-sun" id="wIcon"></i>
-            <span><strong id="wCity">Córdoba</strong> <span id="wTemp">--</span>°</span>
-            <span class="weather__desc" id="wDesc">Cargando clima…</span>
-            <span class="weather__range">Máx <span id="wMax">--</span>° · Mín <span id="wMin">--</span>°</span>
-          </div>
+          <a class="weather" href="#clima">
+            <i class="fa-solid fa-cloud-sun js-w-icon"></i>
+            <span><strong>Córdoba</strong> <span class="js-w-temp">--</span>°</span>
+            <span class="weather__desc js-w-desc">Cargando clima…</span>
+            <span class="weather__more">Ver pronóstico <i class="fa-solid fa-arrow-down"></i></span>
+          </a>
         </div>
 
         <!-- Último video (se carga desde main.js) -->
@@ -81,6 +81,53 @@
       </div>
     </section>
 
+    <!-- ========== CLIMA ========== -->
+    <section class="section section--tight" id="clima">
+      <div class="container">
+        <div class="section__head">
+          <h2>El clima en Córdoba</h2>
+          <p class="section__sub" id="wUpdated">Pronóstico actualizado</p>
+        </div>
+
+        <div class="clima-layout">
+          <div class="clima" aria-live="polite">
+            <!-- Ahora -->
+            <div class="clima__now">
+              <div class="clima__main">
+                <i class="fa-solid fa-cloud-sun clima__icon js-w-icon"></i>
+                <div>
+                  <div class="clima__temp"><span class="js-w-temp">--</span>°</div>
+                  <div class="clima__desc js-w-desc">Cargando clima…</div>
+                  <div class="clima__feels">Sensación térmica <strong id="wFeels">--</strong>° · Máx <strong id="wMax">--</strong>° · Mín <strong id="wMin">--</strong>°</div>
+                </div>
+              </div>
+              <ul class="clima__stats">
+                <li><i class="fa-solid fa-droplet"></i><span>Humedad</span><strong id="wHum">--</strong></li>
+                <li><i class="fa-solid fa-wind"></i><span>Viento</span><strong id="wWind">--</strong></li>
+                <li><i class="fa-solid fa-umbrella"></i><span>Prob. de lluvia</span><strong id="wRain">--</strong></li>
+                <li><i class="fa-solid fa-sun"></i><span>UV máximo</span><strong id="wUv">--</strong></li>
+                <li><i class="fa-solid fa-arrow-up"></i><span>Amanecer</span><strong id="wSunrise">--</strong></li>
+                <li><i class="fa-solid fa-arrow-down"></i><span>Atardecer</span><strong id="wSunset">--</strong></li>
+              </ul>
+            </div>
+
+            <!-- Próximas horas -->
+            <h3 class="clima__title">Próximas horas</h3>
+            <div class="clima__hours" id="wHours"></div>
+
+            <!-- Próximos días -->
+            <h3 class="clima__title">Próximos 7 días</h3>
+            <ul class="clima__days" id="wDays"></ul>
+          </div>
+
+          <a class="ad ad--square" href="#publicidad">
+            <span class="ad__label">Publicidad</span>
+            <span>Espacio para tu marca<br>300 × 250</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- ========== PROGRAMAS ========== -->
     <section class="section section--white" id="programas">
       <div class="container">
@@ -89,11 +136,6 @@
           <p class="section__sub">Lo que sale por CIOU TV.</p>
         </div>
         <div class="programs">
-          <article class="program">
-            <div class="program__cover program__cover--violet"><span>Noticias</span></div>
-            <h3>Resumen de Noticias</h3>
-            <p>Lo más importante de la semana, contado corto y claro. Sale por YouTube y por la web de noticias.</p>
-          </article>
           <article class="program">
             <div class="program__cover program__cover--black"><img src="assets/trapandroll.jpg" alt="Trap and Roll"></div>
             <h3>Trap and Roll</h3>
