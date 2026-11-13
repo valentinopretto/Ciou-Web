@@ -34,6 +34,14 @@
         <i class="fa-solid fa-bars"></i>
       </button>
     </div>
+
+    <!-- Barra del clima: se llena y se refresca sola desde main.js -->
+    <div class="wbar" aria-label="Clima en Córdoba">
+      <span class="wbar__label"><i class="fa-solid fa-location-dot"></i> Córdoba</span>
+      <div class="wbar__track">
+        <div class="wbar__items" id="wbarItems"><span class="wbar__item">Cargando clima…</span></div>
+      </div>
+    </div>
   </header>
 
   <main>
@@ -42,19 +50,12 @@
       <div class="container hero__inner">
         <div class="hero__text">
           <p class="kicker">El canal de Mati Pretto</p>
-          <h1>Historias, cultura y calle.</h1>
-          <p class="hero__lead">Recorridos, charlas, comida, eventos y los programas que se vayan sumando. Todo lo de CIOU TV en un solo lugar.</p>
-          <div class="hero__ctas">
+          <h1 class="hero__title"><span>Historias,</span> <span>cultura</span> <span>y</span> <span class="hero__accent">calle.</span></h1>
+          <p class="hero__lead reveal">Recorridos, charlas, comida, eventos y los programas que se vayan sumando. Todo lo de CIOU TV en un solo lugar.</p>
+          <div class="hero__ctas reveal">
             <a class="btn btn--violet" href="#videos">Ver videos</a>
             <a class="btn btn--outline" href="#programas">Programas</a>
           </div>
-
-          <a class="weather" href="#clima">
-            <i class="fa-solid fa-cloud-sun js-w-icon"></i>
-            <span><strong>Córdoba</strong> <span class="js-w-temp">--</span>°</span>
-            <span class="weather__desc js-w-desc">Cargando clima…</span>
-            <span class="weather__more">Ver pronóstico <i class="fa-solid fa-arrow-down"></i></span>
-          </a>
         </div>
 
         <!-- Último video (se carga desde main.js) -->
@@ -73,7 +74,7 @@
     <!-- ========== VIDEOS ========== -->
     <section class="section" id="videos">
       <div class="container">
-        <div class="section__head">
+        <div class="section__head reveal">
           <h2>Últimos videos</h2>
           <a class="more" href="https://www.youtube.com/@MatiPretto/videos" target="_blank" rel="noopener">Ver todos en YouTube <i class="fa-solid fa-arrow-right"></i></a>
         </div>
@@ -81,73 +82,26 @@
       </div>
     </section>
 
-    <!-- ========== CLIMA ========== -->
-    <section class="section section--tight" id="clima">
-      <div class="container">
-        <div class="section__head">
-          <h2>El clima en Córdoba</h2>
-          <p class="section__sub" id="wUpdated">Pronóstico actualizado</p>
-        </div>
-
-        <div class="clima-layout">
-          <div class="clima" aria-live="polite">
-            <!-- Ahora -->
-            <div class="clima__now">
-              <div class="clima__main">
-                <i class="fa-solid fa-cloud-sun clima__icon js-w-icon"></i>
-                <div>
-                  <div class="clima__temp"><span class="js-w-temp">--</span>°</div>
-                  <div class="clima__desc js-w-desc">Cargando clima…</div>
-                  <div class="clima__feels">Sensación térmica <strong id="wFeels">--</strong>° · Máx <strong id="wMax">--</strong>° · Mín <strong id="wMin">--</strong>°</div>
-                </div>
-              </div>
-              <ul class="clima__stats">
-                <li><i class="fa-solid fa-droplet"></i><span>Humedad</span><strong id="wHum">--</strong></li>
-                <li><i class="fa-solid fa-wind"></i><span>Viento</span><strong id="wWind">--</strong></li>
-                <li><i class="fa-solid fa-umbrella"></i><span>Prob. de lluvia</span><strong id="wRain">--</strong></li>
-                <li><i class="fa-solid fa-sun"></i><span>UV máximo</span><strong id="wUv">--</strong></li>
-                <li><i class="fa-solid fa-arrow-up"></i><span>Amanecer</span><strong id="wSunrise">--</strong></li>
-                <li><i class="fa-solid fa-arrow-down"></i><span>Atardecer</span><strong id="wSunset">--</strong></li>
-              </ul>
-            </div>
-
-            <!-- Próximas horas -->
-            <h3 class="clima__title">Próximas horas</h3>
-            <div class="clima__hours" id="wHours"></div>
-
-            <!-- Próximos días -->
-            <h3 class="clima__title">Próximos 7 días</h3>
-            <ul class="clima__days" id="wDays"></ul>
-          </div>
-
-          <a class="ad ad--square" href="#publicidad">
-            <span class="ad__label">Publicidad</span>
-            <span>Espacio para tu marca<br>300 × 250</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
     <!-- ========== PROGRAMAS ========== -->
     <section class="section section--white" id="programas">
       <div class="container">
-        <div class="section__head">
+        <div class="section__head reveal">
           <h2>Programas</h2>
           <p class="section__sub">Lo que sale por CIOU TV.</p>
         </div>
         <div class="programs">
-          <article class="program">
+          <article class="reveal program">
             <div class="program__cover program__cover--black"><img src="assets/trapandroll.jpg" alt="Trap and Roll"></div>
             <h3>Trap and Roll</h3>
             <p>Música, artistas y la escena urbana.</p>
             <a class="program__link" href="https://www.instagram.com/trapandroll.arg/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> @trapandroll.arg</a>
           </article>
-          <article class="program">
+          <article class="reveal program">
             <div class="program__cover program__cover--ink"><span>Eventos</span></div>
             <h3>Eventos</h3>
             <p>Cobertura de eventos, entrevistas y todo lo que pasa en la calle.</p>
           </article>
-          <article class="program program--join">
+          <article class="reveal program program--join">
             <div class="program__cover program__cover--empty"><i class="fa-solid fa-plus"></i></div>
             <h3>Tu programa</h3>
             <p>CIOU TV está abierto a nuevos programas. Escribinos y sumate al canal.</p>
@@ -159,11 +113,11 @@
 
     <!-- ========== INSTAGRAM DE MATI ========== -->
     <section class="ig">
-      <div class="container ig__inner">
+      <div class="container ig__inner reveal">
         <div>
           <p class="kicker kicker--light">Reels todos los días</p>
           <a class="ig__handle" href="https://www.instagram.com/matipretto/" target="_blank" rel="noopener">@matipretto</a>
-          <p class="ig__text">Casi <strong>20K</strong> personas ya siguen los reels de Mati en Instagram.</p>
+          <p class="ig__text">Casi <strong class="js-count" data-to="20">0</strong><strong>K</strong> personas ya siguen los reels de Mati en Instagram.</p>
         </div>
         <a class="btn btn--violet" href="https://www.instagram.com/matipretto/" target="_blank" rel="noopener">
           <i class="fa-brands fa-instagram"></i> Seguir en Instagram
@@ -174,21 +128,21 @@
     <!-- ========== REDES ========== -->
     <section class="section" id="redes">
       <div class="container">
-        <div class="section__head">
+        <div class="section__head reveal">
           <h2>Seguinos</h2>
         </div>
         <div class="socials">
-          <a class="social" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">
+          <a class="reveal social" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">
             <span class="social__icon social__icon--ig"><i class="fa-brands fa-instagram"></i></span>
             <span class="social__text"><strong>Instagram</strong><span>@ciou.tv</span></span>
             <i class="fa-solid fa-arrow-right social__go"></i>
           </a>
-          <a class="social" href="https://www.tiktok.com/@matipretto.ciou" target="_blank" rel="noopener">
+          <a class="reveal social" href="https://www.tiktok.com/@matipretto.ciou" target="_blank" rel="noopener">
             <span class="social__icon social__icon--tt"><i class="fa-brands fa-tiktok"></i></span>
             <span class="social__text"><strong>TikTok</strong><span>@matipretto.ciou</span></span>
             <i class="fa-solid fa-arrow-right social__go"></i>
           </a>
-          <a class="social" href="https://www.youtube.com/@MatiPretto" target="_blank" rel="noopener">
+          <a class="reveal social" href="https://www.youtube.com/@MatiPretto" target="_blank" rel="noopener">
             <span class="social__icon social__icon--yt"><i class="fa-brands fa-youtube"></i></span>
             <span class="social__text"><strong>YouTube</strong><span>@MatiPretto</span></span>
             <i class="fa-solid fa-arrow-right social__go"></i>
@@ -200,7 +154,7 @@
     <!-- ========== PUBLICIDAD ========== -->
     <section class="section section--tight" id="publicidad">
       <div class="container">
-        <div class="cta">
+        <div class="cta reveal">
           <div>
             <h2>Publicitá en CIOU TV</h2>
             <p>Banners en la web y menciones en los programas. Escribinos y armamos algo a tu medida.</p>

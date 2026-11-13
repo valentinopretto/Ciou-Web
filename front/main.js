@@ -47,11 +47,12 @@ function renderVideos(videos) {
       title="${escapeHtml(latest.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   }, { once: true });
 
-  $("videosGrid").innerHTML = rest.slice(0, 6).map((v) => `
-    <a class="video" href="${watchUrl(v.id)}" target="_blank" rel="noopener">
+  $("videosGrid").innerHTML = rest.slice(0, 6).map((v, i) => `
+    <a class="video reveal" style="--d:${(i % 3) * 0.08}s" href="${watchUrl(v.id)}" target="_blank" rel="noopener">
       <div class="video__thumb"><img src="${thumb(v.id)}" alt="" loading="lazy"></div>
       <span class="video__title">${escapeHtml(v.title)}</span>
     </a>`).join("");
+  observeReveals($("videosGrid"));
 }
 
 async function loadVideos() {
@@ -65,7 +66,6 @@ async function loadVideos() {
     // Sin API (local): quedan los de respaldo
   }
 }
-loadVideos();
 
 // ---------- Clima (Open-Meteo, gratis, sin API key) ----------
 const WEATHER_CODES = {
@@ -90,69 +90,97 @@ const WIND_DIRS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
 const windDir = (deg) => WIND_DIRS[Math.round(deg / 45) % 8];
 const round = Math.round;
 const hhmm = (iso) => iso.slice(11, 16);
-const setAll = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+const item = (html, cls = "") => `<span class="wbar__item ${cls}">${html}</span>`;
+const WEATHER_REFRESH_MS = 10 * 60 * 1000; // cada 10 minutos, sin recargar la página
 
 async function loadWeather() {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}`
     + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day"
-    + "&hourly=temperature_2m,weather_code,precipitation_probability,is_day"
-    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max"
-    + "&timezone=auto&forecast_days=7";
+    + "&hourly=temperature_2m,weather_code,is_day"
+    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
+    + "&timezone=auto&forecast_days=5";
   try {
     const { current: c, hourly: h, daily: d } = await (await fetch(url)).json();
-
-    // Ahora (también actualiza la píldora del hero)
     const [desc, icon] = weatherInfo(c.weather_code, c.is_day);
-    setAll(".js-w-temp", (el) => (el.textContent = round(c.temperature_2m)));
-    setAll(".js-w-desc", (el) => (el.textContent = desc));
-    setAll(".js-w-icon", (el) => {
-      el.classList.remove(...[...el.classList].filter((k) => k.startsWith("fa-") && k !== "fa-solid"));
-      el.classList.add(icon);
-    });
-    $("wFeels").textContent = round(c.apparent_temperature);
-    $("wMax").textContent = round(d.temperature_2m_max[0]);
-    $("wMin").textContent = round(d.temperature_2m_min[0]);
-    $("wHum").textContent = `${c.relative_humidity_2m}%`;
-    $("wWind").textContent = `${round(c.wind_speed_10m)} km/h ${windDir(c.wind_direction_10m)}`;
-    $("wRain").textContent = `${d.precipitation_probability_max[0] ?? 0}%`;
-    $("wUv").textContent = round(d.uv_index_max[0]);
-    $("wSunrise").textContent = hhmm(d.sunrise[0]);
-    $("wSunset").textContent = hhmm(d.sunset[0]);
-    $("wUpdated").textContent = `Actualizado a las ${hhmm(c.time)}`;
 
-    // Próximas 12 horas desde la hora actual
+    // Próximas horas: de a 3 horas
     const start = h.time.findIndex((t) => t.slice(0, 13) === c.time.slice(0, 13));
-    $("wHours").innerHTML = h.time.slice(start, start + 12).map((t, i) => {
-      const k = start + i;
+    const hours = [3, 6, 9].map((n) => {
+      const k = start + n;
       const [, hIcon] = weatherInfo(h.weather_code[k], h.is_day[k]);
-      const rain = h.precipitation_probability[k];
-      return `<div class="hour${i === 0 ? " hour--now" : ""}">
-        <span class="hour__time">${i === 0 ? "Ahora" : hhmm(t)}</span>
-        <i class="fa-solid ${hIcon}"></i>
-        <span class="hour__temp">${round(h.temperature_2m[k])}°</span>
-        <span class="hour__rain">${rain >= 10 ? `${rain}%` : ""}</span>
-      </div>`;
-    }).join("");
+      return item(`${hhmm(h.time[k])} <i class="fa-solid ${hIcon}"></i> <strong>${round(h.temperature_2m[k])}°</strong>`);
+    });
 
-    // 7 días con barra de mínima a máxima
-    const lo = Math.min(...d.temperature_2m_min), hi = Math.max(...d.temperature_2m_max);
-    const pct = (t) => ((t - lo) / (hi - lo || 1)) * 100;
-    $("wDays").innerHTML = d.time.map((day, i) => {
-      const [dDesc, dIcon] = weatherInfo(d.weather_code[i]);
-      const name = i === 0 ? "Hoy" : new Date(day + "T12:00").toLocaleDateString("es-AR", { weekday: "long" });
+    const days = d.time.slice(1).map((day, j) => {
+      const i = j + 1;
+      const [, dIcon] = weatherInfo(d.weather_code[i]);
+      const name = new Date(day + "T12:00").toLocaleDateString("es-AR", { weekday: "long" });
       const rain = d.precipitation_probability_max[i];
-      const min = d.temperature_2m_min[i], max = d.temperature_2m_max[i];
-      return `<li class="day">
-        <span class="day__name">${name}</span>
-        <i class="fa-solid ${dIcon}" title="${dDesc}"></i>
-        <span class="day__rain">${rain >= 10 ? `<i class="fa-solid fa-droplet"></i> ${rain}%` : ""}</span>
-        <span class="day__min">${round(min)}°</span>
-        <span class="day__bar"><span style="left:${pct(min)}%; right:${100 - pct(max)}%"></span></span>
-        <span class="day__max">${round(max)}°</span>
-      </li>`;
-    }).join("");
+      return item(`<span style="text-transform:capitalize">${name}</span> <i class="fa-solid ${dIcon}"></i> <strong>${round(d.temperature_2m_max[i])}°</strong> / ${round(d.temperature_2m_min[i])}°${rain >= 30 ? ` <span class="rain"><i class="fa-solid fa-droplet"></i> ${rain}%</span>` : ""}`);
+    });
+
+    const items = [
+      item(`<i class="fa-solid ${icon}"></i> Ahora <strong>${round(c.temperature_2m)}°</strong> ${desc}`, "wbar__item--now"),
+      item(`Sensación <strong>${round(c.apparent_temperature)}°</strong>`),
+      item(`Hoy <strong>${round(d.temperature_2m_max[0])}°</strong> / ${round(d.temperature_2m_min[0])}°`),
+      item(`<i class="fa-solid fa-droplet"></i> Humedad <strong>${c.relative_humidity_2m}%</strong>`),
+      item(`<i class="fa-solid fa-wind"></i> Viento <strong>${round(c.wind_speed_10m)} km/h ${windDir(c.wind_direction_10m)}</strong>`),
+      item(`<i class="fa-solid fa-umbrella"></i> Lluvia hoy <strong>${d.precipitation_probability_max[0] ?? 0}%</strong>`),
+      ...hours,
+      item(`<i class="fa-solid fa-sun"></i> Amanecer <strong>${hhmm(d.sunrise[0])}</strong>`),
+      item(`<i class="fa-solid fa-moon"></i> Atardecer <strong>${hhmm(d.sunset[0])}</strong>`),
+      ...days,
+      item(`Actualizado ${hhmm(c.time)}`),
+    ].join("");
+
+    // Se duplica el contenido para que el loop no tenga cortes
+    const track = $("wbarItems");
+    track.innerHTML = items + items;
+    track.style.setProperty("--wbar-dur", `${round(track.scrollWidth / 2 / 45)}s`); // ~45 px por segundo
+    // Destello suave para marcar que se actualizó
+    const bar = track.parentElement;
+    bar.classList.remove("wbar__flash");
+    void bar.offsetWidth;
+    bar.classList.add("wbar__flash");
   } catch {
-    setAll(".js-w-desc", (el) => (el.textContent = "No se pudo cargar el clima"));
+    // Si falla un refresco se deja lo último que se mostró
   }
 }
 loadWeather();
+setInterval(loadWeather, WEATHER_REFRESH_MS);
+// Al volver a la pestaña después de un rato, refresca enseguida
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (Date.now() - hiddenAt > WEATHER_REFRESH_MS) loadWeather();
+});
+
+// ---------- Animaciones al hacer scroll ----------
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("is-visible");
+    revealObserver.unobserve(e.target);
+    const counter = e.target.querySelector(".js-count");
+    if (counter) countUp(counter);
+  });
+}, { threshold: 0.15 });
+
+function observeReveals(root = document) {
+  root.querySelectorAll(".reveal:not(.is-visible)").forEach((el) => revealObserver.observe(el));
+}
+observeReveals();
+
+// Contador de seguidores: de 0 al número final
+function countUp(el) {
+  const to = Number(el.dataset.to);
+  const t0 = performance.now();
+  const step = (t) => {
+    const p = Math.min((t - t0) / 1400, 1);
+    el.textContent = round(to * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+loadVideos();
