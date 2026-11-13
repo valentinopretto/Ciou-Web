@@ -125,22 +125,6 @@ h3 { font-size: 1.15rem; font-stretch: 110%; letter-spacing: -.01em; }
 }
 .featured h3 { font-size: clamp(1.1rem, 2vw, 1.35rem); }
 
-/* ---------- Banners ---------- */
-.ad {
-  position: relative;
-  display: flex; align-items: center; justify-content: center;
-  border: 1.5px dashed #cdc8bf; border-radius: var(--radius);
-  background: #ecebe6; color: var(--muted);
-  font-size: .9rem; font-weight: 500;
-  transition: border-color .15s;
-}
-.ad:hover { border-color: var(--violet); }
-.ad__label { position: absolute; top: 8px; left: 12px; font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
-.ad--wide { min-height: 120px; }
-.ad--half { min-height: 80px; }
-.ads-row { display: grid; gap: 1rem; margin-top: 1rem; }
-@media (min-width: 768px) { .ads-row { grid-template-columns: 1fr 1fr; } }
-
 /* ---------- Secciones ---------- */
 .section { padding: 4.5rem 0; }
 .section--tight { padding-top: 1rem; }
