@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CIOU TV</title>
-  <meta name="description" content="CIOU TV — noticias, música, eventos y más. Todos los programas y redes en un solo lugar.">
+  <meta name="description" content="CIOU TV — historias, cultura y calle. Videos, programas y redes de Mati Pretto en un solo lugar.">
   <link rel="icon" href="assets/logo-flat-crop.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,800;1,800;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -18,14 +18,17 @@
   <header class="header" id="top">
     <div class="container header__inner">
       <a href="#top" class="header__logo" aria-label="CIOU TV inicio">
-        <img src="assets/logo-flat-crop.jpg" alt="CIOU">
+        <img src="assets/logo-dark.png" alt="CIOU">
         <span class="header__tv">TV</span>
       </a>
       <nav class="nav" id="nav">
+        <a href="#videos">Videos</a>
         <a href="#programas">Programas</a>
-        <a href="#youtube">Videos</a>
         <a href="#redes">Redes</a>
         <a href="#publicidad">Publicitá</a>
+        <a class="btn btn--ink btn--sm nav__cta" href="https://www.youtube.com/@MatiPretto?sub_confirmation=1" target="_blank" rel="noopener">
+          <i class="fa-brands fa-youtube"></i> Suscribite
+        </a>
       </nav>
       <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
         <i class="fa-solid fa-bars"></i>
@@ -36,131 +39,93 @@
   <main>
     <!-- ========== HERO ========== -->
     <section class="hero">
-      <div class="hero__bg" aria-hidden="true"></div>
       <div class="container hero__inner">
         <div class="hero__text">
-          <span class="tag"><span class="dot"></span> Canal nuevo</span>
-          <img class="hero__logo" src="assets/logo-glow-crop.jpg" alt="CIOU">
-          <h1>Un canal, <em>muchas voces.</em></h1>
-          <p>Noticias, música, eventos y los programas que se vayan sumando. Todo lo de CIOU TV en un solo lugar.</p>
+          <p class="kicker">El canal de Mati Pretto</p>
+          <h1>Historias, cultura y calle.</h1>
+          <p class="hero__lead">Recorridos, charlas, comida, eventos y los programas que se vayan sumando. Todo lo de CIOU TV en un solo lugar.</p>
           <div class="hero__ctas">
-            <a class="btn btn--primary" href="https://www.youtube.com/@MatiPretto?sub_confirmation=1" target="_blank" rel="noopener">
-              <i class="fa-brands fa-youtube"></i> Suscribite
-            </a>
-            <a class="btn btn--ghost" href="#programas">Ver programas</a>
+            <a class="btn btn--violet" href="#videos">Ver videos</a>
+            <a class="btn btn--outline" href="#programas">Programas</a>
           </div>
-          <div class="hero__socials">
-            <a href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="https://www.tiktok.com/@matipretto.ciou" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-            <a href="https://www.youtube.com/@MatiPretto" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+
+          <div class="weather" id="weather" aria-live="polite">
+            <i class="fa-solid fa-cloud-sun" id="wIcon"></i>
+            <span><strong id="wCity">Córdoba</strong> <span id="wTemp">--</span>°</span>
+            <span class="weather__desc" id="wDesc">Cargando clima…</span>
+            <span class="weather__range">Máx <span id="wMax">--</span>° · Mín <span id="wMin">--</span>°</span>
           </div>
         </div>
 
-        <!-- Widget del clima -->
-        <aside class="weather card" id="weather" aria-live="polite">
-          <div class="weather__head">
-            <span><i class="fa-solid fa-location-dot"></i> <span id="wCity">Córdoba</span></span>
-            <span class="weather__date" id="wDate"></span>
-          </div>
-          <div class="weather__now">
-            <i class="fa-solid fa-cloud-sun weather__icon" id="wIcon"></i>
-            <div>
-              <div class="weather__temp"><span id="wTemp">--</span>°</div>
-              <div class="weather__desc" id="wDesc">Cargando clima…</div>
-            </div>
-          </div>
-          <div class="weather__meta">
-            <span><i class="fa-solid fa-temperature-arrow-up"></i> <span id="wMax">--</span>°</span>
-            <span><i class="fa-solid fa-temperature-arrow-down"></i> <span id="wMin">--</span>°</span>
-            <span><i class="fa-solid fa-wind"></i> <span id="wWind">--</span> km/h</span>
-          </div>
-          <div class="weather__days" id="wDays"></div>
-        </aside>
+        <!-- Último video (se carga desde main.js) -->
+        <article class="featured" id="featured"></article>
       </div>
     </section>
 
-    <!-- ========== BANNER 1 (horizontal) ========== -->
+    <!-- ========== BANNER 1 ========== -->
     <div class="container">
       <a class="ad ad--wide" href="#publicidad">
         <span class="ad__label">Publicidad</span>
-        <span class="ad__body"><strong>Tu marca acá</strong> · Banner 970 × 120</span>
+        <span>Espacio para tu marca · 970 × 120</span>
       </a>
     </div>
 
-    <!-- ========== PROGRAMAS ========== -->
-    <section class="section" id="programas">
+    <!-- ========== VIDEOS ========== -->
+    <section class="section" id="videos">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow">La grilla</span>
+          <h2>Últimos videos</h2>
+          <a class="more" href="https://www.youtube.com/@MatiPretto/videos" target="_blank" rel="noopener">Ver todos en YouTube <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="videos" id="videosGrid"></div>
+      </div>
+    </section>
+
+    <!-- ========== PROGRAMAS ========== -->
+    <section class="section section--white" id="programas">
+      <div class="container">
+        <div class="section__head">
           <h2>Programas</h2>
+          <p class="section__sub">Lo que sale por CIOU TV.</p>
         </div>
         <div class="programs">
-          <article class="program card">
-            <div class="program__cover program__cover--news"><i class="fa-solid fa-newspaper"></i></div>
-            <div class="program__body">
-              <h3>Resumen de Noticias</h3>
-              <p>Lo más importante de la semana, contado corto y claro. Sale por YouTube y por la web de noticias.</p>
-              <span class="chip">Noticias</span>
-            </div>
+          <article class="program">
+            <div class="program__cover program__cover--violet"><span>Noticias</span></div>
+            <h3>Resumen de Noticias</h3>
+            <p>Lo más importante de la semana, contado corto y claro. Sale por YouTube y por la web de noticias.</p>
           </article>
-          <article class="program card">
-            <div class="program__cover program__cover--music">
-              <img src="assets/trapandroll.jpg" alt="Trap and Roll">
-            </div>
-            <div class="program__body">
-              <h3>Trap and Roll</h3>
-              <p>Música, artistas y la escena urbana. El programa musical de CIOU TV.</p>
-              <div class="program__foot">
-                <span class="chip">Música</span>
-                <a class="link" href="https://www.instagram.com/trapandroll.arg/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> @trapandroll.arg</a>
-              </div>
-            </div>
+          <article class="program">
+            <div class="program__cover program__cover--black"><img src="assets/trapandroll.jpg" alt="Trap and Roll"></div>
+            <h3>Trap and Roll</h3>
+            <p>Música, artistas y la escena urbana.</p>
+            <a class="program__link" href="https://www.instagram.com/trapandroll.arg/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> @trapandroll.arg</a>
           </article>
-          <article class="program card">
-            <div class="program__cover program__cover--events"><i class="fa-solid fa-microphone-lines"></i></div>
-            <div class="program__body">
-              <h3>Eventos</h3>
-              <p>Cobertura de eventos, entrevistas y todo lo que pasa en la calle.</p>
-              <span class="chip">Cobertura</span>
-            </div>
+          <article class="program">
+            <div class="program__cover program__cover--ink"><span>Eventos</span></div>
+            <h3>Eventos</h3>
+            <p>Cobertura de eventos, entrevistas y todo lo que pasa en la calle.</p>
           </article>
-          <article class="program card program--join">
-            <div class="program__cover program__cover--join"><i class="fa-solid fa-plus"></i></div>
-            <div class="program__body">
-              <h3>¿Tenés un programa?</h3>
-              <p>CIOU TV está abierto a nuevos programas. Escribinos y sumate al canal.</p>
-              <a class="link" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">Escribinos <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
+          <article class="program program--join">
+            <div class="program__cover program__cover--empty"><i class="fa-solid fa-plus"></i></div>
+            <h3>Tu programa</h3>
+            <p>CIOU TV está abierto a nuevos programas. Escribinos y sumate al canal.</p>
+            <a class="program__link" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">Escribinos <i class="fa-solid fa-arrow-right"></i></a>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ========== YOUTUBE ========== -->
-    <section class="section section--alt" id="youtube">
-      <div class="container yt">
-        <div class="yt__player">
-          <!-- Lista "subidas" del canal: muestra siempre los últimos videos -->
-          <iframe
-            src="https://www.youtube.com/embed/videoseries?list=UUGi95F52FKDkGynzUoBpr8Q"
-            title="Últimos videos de CIOU TV en YouTube"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen></iframe>
+    <!-- ========== INSTAGRAM DE MATI ========== -->
+    <section class="ig">
+      <div class="container ig__inner">
+        <div>
+          <p class="kicker kicker--light">Reels todos los días</p>
+          <a class="ig__handle" href="https://www.instagram.com/matipretto/" target="_blank" rel="noopener">@matipretto</a>
+          <p class="ig__text">Casi <strong>20K</strong> personas ya siguen los reels de Mati en Instagram.</p>
         </div>
-        <div class="yt__side">
-          <span class="eyebrow">YouTube</span>
-          <h2>Lo último del canal</h2>
-          <p>Todos los programas completos se suben a YouTube. Suscribite y activá la campanita para no perderte nada.</p>
-          <a class="btn btn--primary" href="https://www.youtube.com/@MatiPretto?sub_confirmation=1" target="_blank" rel="noopener">
-            <i class="fa-brands fa-youtube"></i> Ir al canal
-          </a>
-          <!-- Banner cuadrado -->
-          <a class="ad ad--square" href="#publicidad">
-            <span class="ad__label">Publicidad</span>
-            <span class="ad__body"><strong>Tu marca acá</strong>300 × 250</span>
-          </a>
-        </div>
+        <a class="btn btn--violet" href="https://www.instagram.com/matipretto/" target="_blank" rel="noopener">
+          <i class="fa-brands fa-instagram"></i> Seguir en Instagram
+        </a>
       </div>
     </section>
 
@@ -168,57 +133,43 @@
     <section class="section" id="redes">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow">Seguinos</span>
-          <h2>Redes</h2>
+          <h2>Seguinos</h2>
         </div>
-
-        <!-- Destacado: Instagram personal de Mati -->
-        <a class="featured card" href="https://www.instagram.com/matipretto/" target="_blank" rel="noopener">
-          <div class="featured__avatar"><i class="fa-brands fa-instagram"></i></div>
-          <div class="featured__text">
-            <span class="eyebrow">Reels todos los días</span>
-            <h3>@matipretto</h3>
-            <p>Casi <strong>20K seguidores</strong>. Reels, detrás de escena y lo que pasa en la calle.</p>
-          </div>
-          <span class="btn btn--primary featured__btn"><i class="fa-brands fa-instagram"></i> Seguir</span>
-        </a>
-
         <div class="socials">
-          <a class="social social--ig" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">
-            <i class="fa-brands fa-instagram"></i>
-            <div><strong>Instagram</strong><span>@ciou.tv</span></div>
-            <i class="fa-solid fa-arrow-up-right-from-square social__go"></i>
+          <a class="social" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">
+            <span class="social__icon social__icon--ig"><i class="fa-brands fa-instagram"></i></span>
+            <span class="social__text"><strong>Instagram</strong><span>@ciou.tv</span></span>
+            <i class="fa-solid fa-arrow-right social__go"></i>
           </a>
-          <a class="social social--tt" href="https://www.tiktok.com/@matipretto.ciou" target="_blank" rel="noopener">
-            <i class="fa-brands fa-tiktok"></i>
-            <div><strong>TikTok</strong><span>@matipretto.ciou</span></div>
-            <i class="fa-solid fa-arrow-up-right-from-square social__go"></i>
+          <a class="social" href="https://www.tiktok.com/@matipretto.ciou" target="_blank" rel="noopener">
+            <span class="social__icon social__icon--tt"><i class="fa-brands fa-tiktok"></i></span>
+            <span class="social__text"><strong>TikTok</strong><span>@matipretto.ciou</span></span>
+            <i class="fa-solid fa-arrow-right social__go"></i>
           </a>
-          <a class="social social--yt" href="https://www.youtube.com/@MatiPretto" target="_blank" rel="noopener">
-            <i class="fa-brands fa-youtube"></i>
-            <div><strong>YouTube</strong><span>@MatiPretto</span></div>
-            <i class="fa-solid fa-arrow-up-right-from-square social__go"></i>
+          <a class="social" href="https://www.youtube.com/@MatiPretto" target="_blank" rel="noopener">
+            <span class="social__icon social__icon--yt"><i class="fa-brands fa-youtube"></i></span>
+            <span class="social__text"><strong>YouTube</strong><span>@MatiPretto</span></span>
+            <i class="fa-solid fa-arrow-right social__go"></i>
           </a>
         </div>
       </div>
     </section>
 
     <!-- ========== PUBLICIDAD ========== -->
-    <section class="section" id="publicidad">
+    <section class="section section--tight" id="publicidad">
       <div class="container">
-        <div class="cta card">
+        <div class="cta">
           <div>
-            <span class="eyebrow">Publicitá</span>
-            <h2>Tu marca en CIOU TV</h2>
+            <h2>Publicitá en CIOU TV</h2>
             <p>Banners en la web y menciones en los programas. Escribinos y armamos algo a tu medida.</p>
           </div>
-          <a class="btn btn--primary" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">
+          <a class="btn btn--ink" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">
             <i class="fa-brands fa-instagram"></i> Mandanos un DM
           </a>
         </div>
         <div class="ads-row">
-          <a class="ad ad--wide ad--half" href="#publicidad"><span class="ad__label">Publicidad</span><span class="ad__body"><strong>Sponsor</strong> · 468 × 60</span></a>
-          <a class="ad ad--wide ad--half" href="#publicidad"><span class="ad__label">Publicidad</span><span class="ad__body"><strong>Sponsor</strong> · 468 × 60</span></a>
+          <a class="ad ad--half" href="#publicidad"><span class="ad__label">Publicidad</span><span>Sponsor · 468 × 60</span></a>
+          <a class="ad ad--half" href="#publicidad"><span class="ad__label">Publicidad</span><span>Sponsor · 468 × 60</span></a>
         </div>
       </div>
     </section>
@@ -229,7 +180,7 @@
     <div class="container footer__inner">
       <img src="assets/logo-flat-crop.jpg" alt="CIOU" class="footer__logo">
       <div class="footer__socials">
-        <a href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener" aria-label="Instagram de CIOU TV"><i class="fa-brands fa-instagram"></i></a>
         <a href="https://www.tiktok.com/@matipretto.ciou" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
         <a href="https://www.youtube.com/@MatiPretto" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
       </div>

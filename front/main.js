@@ -1,18 +1,73 @@
 // Ciudad del clima (cambiar coordenadas si hace falta)
 const CITY = { name: "Córdoba", lat: -31.4201, lon: -64.1888 };
 
+// Videos de respaldo: se usan si /api/videos no responde (por ejemplo, en local).
+// En Vercel la lista se actualiza sola desde el canal.
+const FALLBACK_VIDEOS = [
+  { id: "ycVv08X7j5k", title: "EL PAPA EN CÓRDOBA | VLOG en las calles" },
+  { id: "nJDyA_LBzHQ", title: "CEMENTERIO SAN JERÓNIMO: Las historias y misterios que esconde Córdoba" },
+  { id: "H975ye68wMA", title: "¿CÓMO VIVEN LOS JUDÍOS? Su cultura y tradiciones | Charla con el Rabino Marcelo Polakoff" },
+  { id: "o-T7B-emZV8", title: "MUSULMANES EN ARGENTINA ¿Cómo viven? Conociendo el Islam y su cultura" },
+  { id: "HDshC9efMrs", title: "¿DE DÓNDE VIENEN LOS GITANOS? Una charla sobre su cultura y tradiciones" },
+  { id: "48j3Gz9zZLw", title: "Fui a una CONFITERÍA DE 1912 QUE VISITARON GARDEL Y MADONNA 🇦🇷 | La Ideal" },
+  { id: "EgmVaCT-mBc", title: "¿La mejor feria de Buenos Aires? RECORRÍ SAN TELMO 🇦🇷" },
+];
+
+const $ = (id) => document.getElementById(id);
+
 // Menú mobile
-const nav = document.getElementById("nav");
-const navToggle = document.getElementById("navToggle");
+const nav = $("nav");
+const navToggle = $("navToggle");
 navToggle.addEventListener("click", () => {
   const open = nav.classList.toggle("open");
   navToggle.setAttribute("aria-expanded", open);
 });
 nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => nav.classList.remove("open")));
 
-document.getElementById("year").textContent = new Date().getFullYear();
+$("year").textContent = new Date().getFullYear();
 
-// Clima con Open-Meteo (gratis, sin API key)
+// ---------- Videos ----------
+const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
+
+function renderVideos(videos) {
+  const [latest, ...rest] = videos;
+
+  // Destacado: muestra la miniatura y carga el reproductor recién al hacer clic
+  $("featured").innerHTML = `
+    <button class="featured__media" id="featuredPlay" aria-label="Reproducir: ${escapeHtml(latest.title)}">
+      <img src="${thumb(latest.id)}" alt="">
+      <span class="featured__tag">Último video</span>
+      <span class="play"><i class="fa-solid fa-play"></i></span>
+    </button>
+    <h3>${escapeHtml(latest.title)}</h3>`;
+  $("featuredPlay").addEventListener("click", (e) => {
+    e.currentTarget.innerHTML = `<iframe src="https://www.youtube.com/embed/${latest.id}?autoplay=1"
+      title="${escapeHtml(latest.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  }, { once: true });
+
+  $("videosGrid").innerHTML = rest.slice(0, 6).map((v) => `
+    <a class="video" href="${watchUrl(v.id)}" target="_blank" rel="noopener">
+      <div class="video__thumb"><img src="${thumb(v.id)}" alt="" loading="lazy"></div>
+      <span class="video__title">${escapeHtml(v.title)}</span>
+    </a>`).join("");
+}
+
+async function loadVideos() {
+  renderVideos(FALLBACK_VIDEOS);
+  try {
+    const res = await fetch("/api/videos");
+    if (!res.ok) return;
+    const videos = await res.json();
+    if (Array.isArray(videos) && videos.length > 1) renderVideos(videos);
+  } catch {
+    // Sin API (local): quedan los de respaldo
+  }
+}
+loadVideos();
+
+// ---------- Clima (Open-Meteo, gratis, sin API key) ----------
 const WEATHER_CODES = {
   0: ["Despejado", "fa-sun"],
   1: ["Mayormente despejado", "fa-sun"],
@@ -26,34 +81,19 @@ const WEATHER_CODES = {
   95: ["Tormenta", "fa-cloud-bolt"], 96: ["Tormenta con granizo", "fa-cloud-bolt"], 99: ["Tormenta con granizo", "fa-cloud-bolt"],
 };
 const weatherInfo = (code) => WEATHER_CODES[code] || ["—", "fa-cloud"];
-const $ = (id) => document.getElementById(id);
 
 async function loadWeather() {
   $("wCity").textContent = CITY.name;
-  $("wDate").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "short" });
-
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}`
-    + "&current=temperature_2m,weather_code,wind_speed_10m"
-    + "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5";
+    + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1";
   try {
     const data = await (await fetch(url)).json();
     const [desc, icon] = weatherInfo(data.current.weather_code);
     $("wTemp").textContent = Math.round(data.current.temperature_2m);
     $("wDesc").textContent = desc;
-    $("wIcon").className = `fa-solid ${icon} weather__icon`;
-    $("wWind").textContent = Math.round(data.current.wind_speed_10m);
+    $("wIcon").className = `fa-solid ${icon}`;
     $("wMax").textContent = Math.round(data.daily.temperature_2m_max[0]);
     $("wMin").textContent = Math.round(data.daily.temperature_2m_min[0]);
-
-    $("wDays").innerHTML = data.daily.time.slice(1, 5).map((day, i) => {
-      const d = new Date(day + "T12:00");
-      const [, dIcon] = weatherInfo(data.daily.weather_code[i + 1]);
-      return `<div>
-        <span class="d">${d.toLocaleDateString("es-AR", { weekday: "short" })}</span>
-        <i class="fa-solid ${dIcon}"></i>
-        <span>${Math.round(data.daily.temperature_2m_max[i + 1])}° / ${Math.round(data.daily.temperature_2m_min[i + 1])}°</span>
-      </div>`;
-    }).join("");
   } catch {
     $("wDesc").textContent = "No se pudo cargar el clima";
   }
