@@ -45,6 +45,17 @@
   </header>
 
   <main>
+    <!-- ========== EN VIVO (solo aparece mientras CIOU TV transmite) ========== -->
+    <section class="live" id="live" hidden>
+      <div class="container">
+        <div class="live__head">
+          <span class="live__badge"><span class="live-dot"></span>En vivo</span>
+          <h2 class="live__title" id="liveTitle"></h2>
+        </div>
+        <div class="live__player" id="livePlayer"></div>
+      </div>
+    </section>
+
     <!-- ========== HERO ========== -->
     <section class="hero">
       <div class="container hero__inner">
@@ -81,6 +92,7 @@
         <div class="tabs reveal" role="tablist">
           <button class="tab is-active" role="tab" aria-selected="true" data-canal="ciou">CIOU TV</button>
           <button class="tab" role="tab" aria-selected="false" data-canal="informes">Video informes</button>
+          <button class="tab" role="tab" aria-selected="false" data-canal="vivos"><span class="tab__dot" hidden></span>Vivos</button>
         </div>
         <div class="videos" id="videosGrid" role="tabpanel"></div>
       </div>

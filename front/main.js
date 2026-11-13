@@ -9,27 +9,16 @@ const CITIES = [
 
 // Canales de YouTube de cada pestaña de videos
 const CANALES = {
-  ciou: { url: "https://www.youtube.com/@ciou-tv" },
+  ciou: { url: "https://www.youtube.com/@ciou-tv", empty: "Todavía no hay videos en el canal de CIOU TV. Mientras tanto, mirá los Video informes." },
   informes: { url: "https://www.youtube.com/@MatiPretto" },
+  vivos: { url: "https://www.youtube.com/@ciou-tv", tab: "streams", empty: "Todavía no hay transmisiones. Cuando CIOU TV haga un vivo, va a aparecer acá." },
 };
+const LIVE_CHECK_MS = 3 * 60 * 1000; // cada cuánto se revisa si CIOU TV está en vivo
 
 // Videos de respaldo: se usan si /api/videos no responde (por ejemplo, en local).
-// En Vercel las listas se actualizan solas desde los canales.
+// En Vercel las listas se actualizan solas desde los canales. Solo videos horizontales, sin shorts.
 const FALLBACK = {
-  ciou: [
-    ["BQhZm8RrHHY", "FERIAS DE RÍO DE JANEIRO 🇧🇷 #saara #uruguaiana míra el vlog en el canal @MatiPretto #ferias"],
-    ["0ai3N_xU9NQ", "Míralo completo en YouTube @MatiPretto 📺 pasado vs futuro #riodejaneiro #museudoamanha"],
-    ["a5uUjAnZ64A", "Vlog en #Chetapys comiendo el #lomito histórico de 50 años! Míralo completo en @MatiPretto"],
-    ["qNXlNWrsYMw", "Precios en #CarlosPaz 📺 vlog completo en @MatiPretto #cordoba #villacarlospaz #vlog"],
-    ["VcRhbTTfdAk", "De Sudamérica o de Argentina? #infinitowaterpark #parqueacuático #cordoba #argentina #cordoba"],
-    ["trqvP6SmxeY", "Video completo en @MatiPretto #safari #reservanatural #tatucarreta #sierrasdecordoba #cordoba"],
-    ["qZtTNWC_kuY", "Video completo en @MatiPretto #pizzeria #donluis va #sanluis la historia real"],
-    ["VOKKfakr6qg", "🍕 #DonLuis #SanLuis mira el video completo en el canal @MatiPretto"],
-    ["irP4TRO27Ys", "Pizzerías #donluis vs #sanluis 🍕 cual te gusta más?"],
-    ["9YxfjVWVtns", "Pizzería don Luis vs san Luis 🍕 míralo completo en el canal: Mati Pretto Ciou #pizza #cordoba"],
-    ["IfmkmMq9l7o", "Es la mejor intro del verano? 2025/2026? #arcangel #hoyseguaya"],
-    ["NV5s7_cMgGY", "INFINITO Water PARK! Vlog completo en canal primario: Mati Pretto Ciou #infinitowaterpark #cordoba"],
-  ].map(([id, title]) => ({ id, title, type: "short" })),
+  ciou: [],
   informes: [
     ["ycVv08X7j5k", "EL PAPA EN CÓRDOBA | VLOG en las calles"],
     ["nJDyA_LBzHQ", "CEMENTERIO SAN JERÓNIMO: Las historias y misterios que esconde Córdoba"],
@@ -39,6 +28,7 @@ const FALLBACK = {
     ["48j3Gz9zZLw", "Fui a una CONFITERÍA DE 1912 QUE VISITARON GARDEL Y MADONNA 🇦🇷 | La Ideal"],
     ["EgmVaCT-mBc", "¿La mejor feria de Buenos Aires? RECORRÍ SAN TELMO 🇦🇷"],
   ].map(([id, title]) => ({ id, title, type: "video" })),
+  vivos: [],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -57,19 +47,7 @@ $("year").textContent = new Date().getFullYear();
 // ---------- Videos ----------
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const watchUrl = (v) => (v.type === "short" ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`);
-
-// Los títulos de los shorts traen hashtags y "mirá el video completo en…": se dejan limpios
-function cleanTitle(title) {
-  const cut = title.split(/\b(m[ií]r[ae]l?o?|video completo|vlog completo)\b/i)[0];
-  const clean = cut
-    .replace(/(\s*#\S+)+\s*$/u, "") // hashtags del final: fuera
-    .replace(/#(\S+)/g, "$1")       // hashtags en medio de la frase: quedan como palabra
-    .replace(/@\S+/g, "")
-    .replace(/[\s|:·-]+$/u, "")
-    .trim();
-  return clean.length > 3 ? clean : "";
-}
+const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 const videoCache = {};
 let activeCanal = "ciou";
@@ -79,7 +57,7 @@ async function getVideos(canal) {
   try {
     const res = await fetch(`/api/videos?canal=${canal}`);
     const videos = res.ok ? await res.json() : null;
-    if (Array.isArray(videos) && videos.length) return (videoCache[canal] = videos);
+    if (Array.isArray(videos)) return (videoCache[canal] = videos);
   } catch {
     // Sin API (local): se usan los de respaldo
   }
@@ -101,27 +79,24 @@ function renderFeatured(video) {
   }, { once: true });
 }
 
-const card = (v, i) => {
-  const title = v.type === "short" ? cleanTitle(v.title) : v.title;
-  return `
-    <a class="video reveal${v.type === "short" ? " video--short" : ""}" style="--d:${(i % 4) * 0.06}s" href="${watchUrl(v)}" target="_blank" rel="noopener">
-      <div class="video__thumb"><img src="${thumb(v.id)}" alt="" loading="lazy"></div>
-      ${title ? `<span class="video__title">${escapeHtml(title)}</span>` : ""}
-    </a>`;
-};
+const card = (v, i) => `
+  <a class="video reveal" style="--d:${(i % 3) * 0.08}s" href="${watchUrl(v.id)}" target="_blank" rel="noopener">
+    <div class="video__thumb"><img src="${thumb(v.id)}" alt="" loading="lazy"></div>
+    <span class="video__title">${escapeHtml(v.title)}</span>
+  </a>`;
 
-function renderGrid(videos, canal, skipId) {
-  const longs = videos.filter((v) => v.type !== "short" && v.id !== skipId).slice(0, 6);
-  const shorts = videos.filter((v) => v.type === "short").slice(0, 12);
+function renderGrid(videos, canal) {
+  // El video que ya está destacado arriba no se repite (salvo que sea el único)
+  const rest = videos.filter((v) => v.id !== featuredId);
+  const list = (rest.length ? rest : videos).slice(0, 6);
   const grid = $("videosGrid");
-  grid.innerHTML = [
-    longs.length ? `<div class="videos">${longs.map(card).join("")}</div>` : "",
-    shorts.length ? `<div class="videos videos--shorts"${longs.length ? ' style="margin-top:2.5rem"' : ""}>${shorts.map(card).join("")}</div>` : "",
-  ].join("") || `<p class="videos__empty">Todavía no hay videos.</p>`;
+  grid.innerHTML = list.length
+    ? `<div class="videos">${list.map(card).join("")}</div>`
+    : `<p class="videos__empty">${CANALES[canal].empty || "Todavía no hay videos."}</p>`;
   observeReveals(grid);
 
   // "Ver todos" apunta al canal de la pestaña activa
-  $("videosMore").href = `${CANALES[canal].url}/${longs.length ? "videos" : "shorts"}`;
+  $("videosMore").href = `${CANALES[canal].url}/${CANALES[canal].tab || "videos"}`;
 }
 
 async function showTab(canal) {
@@ -136,20 +111,53 @@ async function showTab(canal) {
   const videos = await getVideos(canal);
   if (canal !== activeCanal) return; // el usuario cambió de pestaña mientras cargaba
   grid.classList.remove("is-loading");
-  renderGrid(videos, canal, canal === "informes" ? featuredId : null);
+  renderGrid(videos, canal);
 }
 document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.canal)));
 
 let featuredId = null;
+let liveId = null;
 async function loadVideos() {
   $("videosGrid").className = "videos-panel";
-  // Destacado: el último video largo de CIOU TV; si todavía no hay, el último video informe
+  // Destacado: el último video de CIOU TV; si todavía no hay, el último video informe
   const [ciou, informes] = await Promise.all([getVideos("ciou"), getVideos("informes")]);
-  const latest = ciou.find((v) => v.type !== "short") || informes[0];
-  featuredId = latest.id;
-  renderFeatured(latest);
-  showTab(activeCanal);
+  const latestVideo = ciou[0] || informes[0];
+  featuredId = latestVideo.id;
+  renderFeatured(latestVideo);
+  // Mientras CIOU TV no tenga videos, se abre directo en "Video informes"
+  showTab(ciou.length ? "ciou" : "informes");
 }
+
+// ---------- Vivo ----------
+// Si CIOU TV está transmitiendo, aparece un bloque "EN VIVO" arriba de todo
+// con el stream ya cargado, y la pestaña "Vivos" muestra un punto rojo
+async function checkLive() {
+  let live = null;
+  try {
+    const res = await fetch("/api/live");
+    if (res.ok) live = await res.json();
+  } catch {
+    return; // Sin API (local): no hay vivo
+  }
+  const nowLive = live?.live ? live.id : null;
+  if (nowLive === liveId) return;
+  liveId = nowLive;
+  document.querySelector(".tab__dot").hidden = !liveId;
+
+  const section = $("live");
+  if (liveId) {
+    $("liveTitle").textContent = live.title;
+    // Arranca solo y sin sonido (los navegadores no permiten autoplay con sonido)
+    $("livePlayer").innerHTML = `<iframe src="https://www.youtube.com/embed/${liveId}?autoplay=1&mute=1"
+      title="${escapeHtml(live.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    section.hidden = false;
+  } else {
+    section.hidden = true;
+    $("livePlayer").innerHTML = "";
+  }
+}
+checkLive();
+setInterval(checkLive, LIVE_CHECK_MS);
 
 // ---------- Clima (Open-Meteo, gratis, sin API key) ----------
 const WEATHER_CODES = {
