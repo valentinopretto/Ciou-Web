@@ -1,17 +1,45 @@
-// Ciudad del clima (cambiar coordenadas si hace falta)
-const CITY = { name: "Córdoba", lat: -31.4201, lon: -64.1888 };
+// Ciudades que va mostrando la barra del clima (en este orden)
+const CITIES = [
+  { name: "Córdoba", lat: -31.4201, lon: -64.1888 },
+  { name: "Carlos Paz", lat: -31.4241, lon: -64.4978 },
+  { name: "Buenos Aires", lat: -34.6037, lon: -58.3816 },
+  { name: "Rosario", lat: -32.9442, lon: -60.6505 },
+  { name: "Mendoza", lat: -32.8895, lon: -68.8458 },
+];
+
+// Canales de YouTube de cada pestaña de videos
+const CANALES = {
+  ciou: { url: "https://www.youtube.com/@ciou-tv" },
+  informes: { url: "https://www.youtube.com/@MatiPretto" },
+};
 
 // Videos de respaldo: se usan si /api/videos no responde (por ejemplo, en local).
-// En Vercel la lista se actualiza sola desde el canal.
-const FALLBACK_VIDEOS = [
-  { id: "ycVv08X7j5k", title: "EL PAPA EN CÓRDOBA | VLOG en las calles" },
-  { id: "nJDyA_LBzHQ", title: "CEMENTERIO SAN JERÓNIMO: Las historias y misterios que esconde Córdoba" },
-  { id: "H975ye68wMA", title: "¿CÓMO VIVEN LOS JUDÍOS? Su cultura y tradiciones | Charla con el Rabino Marcelo Polakoff" },
-  { id: "o-T7B-emZV8", title: "MUSULMANES EN ARGENTINA ¿Cómo viven? Conociendo el Islam y su cultura" },
-  { id: "HDshC9efMrs", title: "¿DE DÓNDE VIENEN LOS GITANOS? Una charla sobre su cultura y tradiciones" },
-  { id: "48j3Gz9zZLw", title: "Fui a una CONFITERÍA DE 1912 QUE VISITARON GARDEL Y MADONNA 🇦🇷 | La Ideal" },
-  { id: "EgmVaCT-mBc", title: "¿La mejor feria de Buenos Aires? RECORRÍ SAN TELMO 🇦🇷" },
-];
+// En Vercel las listas se actualizan solas desde los canales.
+const FALLBACK = {
+  ciou: [
+    ["BQhZm8RrHHY", "FERIAS DE RÍO DE JANEIRO 🇧🇷 #saara #uruguaiana míra el vlog en el canal @MatiPretto #ferias"],
+    ["0ai3N_xU9NQ", "Míralo completo en YouTube @MatiPretto 📺 pasado vs futuro #riodejaneiro #museudoamanha"],
+    ["a5uUjAnZ64A", "Vlog en #Chetapys comiendo el #lomito histórico de 50 años! Míralo completo en @MatiPretto"],
+    ["qNXlNWrsYMw", "Precios en #CarlosPaz 📺 vlog completo en @MatiPretto #cordoba #villacarlospaz #vlog"],
+    ["VcRhbTTfdAk", "De Sudamérica o de Argentina? #infinitowaterpark #parqueacuático #cordoba #argentina #cordoba"],
+    ["trqvP6SmxeY", "Video completo en @MatiPretto #safari #reservanatural #tatucarreta #sierrasdecordoba #cordoba"],
+    ["qZtTNWC_kuY", "Video completo en @MatiPretto #pizzeria #donluis va #sanluis la historia real"],
+    ["VOKKfakr6qg", "🍕 #DonLuis #SanLuis mira el video completo en el canal @MatiPretto"],
+    ["irP4TRO27Ys", "Pizzerías #donluis vs #sanluis 🍕 cual te gusta más?"],
+    ["9YxfjVWVtns", "Pizzería don Luis vs san Luis 🍕 míralo completo en el canal: Mati Pretto Ciou #pizza #cordoba"],
+    ["IfmkmMq9l7o", "Es la mejor intro del verano? 2025/2026? #arcangel #hoyseguaya"],
+    ["NV5s7_cMgGY", "INFINITO Water PARK! Vlog completo en canal primario: Mati Pretto Ciou #infinitowaterpark #cordoba"],
+  ].map(([id, title]) => ({ id, title, type: "short" })),
+  informes: [
+    ["ycVv08X7j5k", "EL PAPA EN CÓRDOBA | VLOG en las calles"],
+    ["nJDyA_LBzHQ", "CEMENTERIO SAN JERÓNIMO: Las historias y misterios que esconde Córdoba"],
+    ["H975ye68wMA", "¿CÓMO VIVEN LOS JUDÍOS? Su cultura y tradiciones | Charla con el Rabino Marcelo Polakoff"],
+    ["o-T7B-emZV8", "MUSULMANES EN ARGENTINA ¿Cómo viven? Conociendo el Islam y su cultura"],
+    ["HDshC9efMrs", "¿DE DÓNDE VIENEN LOS GITANOS? Una charla sobre su cultura y tradiciones"],
+    ["48j3Gz9zZLw", "Fui a una CONFITERÍA DE 1912 QUE VISITARON GARDEL Y MADONNA 🇦🇷 | La Ideal"],
+    ["EgmVaCT-mBc", "¿La mejor feria de Buenos Aires? RECORRÍ SAN TELMO 🇦🇷"],
+  ].map(([id, title]) => ({ id, title, type: "video" })),
+};
 
 const $ = (id) => document.getElementById(id);
 
@@ -29,42 +57,98 @@ $("year").textContent = new Date().getFullYear();
 // ---------- Videos ----------
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
+const watchUrl = (v) => (v.type === "short" ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`);
 
-function renderVideos(videos) {
-  const [latest, ...rest] = videos;
+// Los títulos de los shorts traen hashtags y "mirá el video completo en…": se dejan limpios
+function cleanTitle(title) {
+  const cut = title.split(/\b(m[ií]r[ae]l?o?|video completo|vlog completo)\b/i)[0];
+  const clean = cut
+    .replace(/(\s*#\S+)+\s*$/u, "") // hashtags del final: fuera
+    .replace(/#(\S+)/g, "$1")       // hashtags en medio de la frase: quedan como palabra
+    .replace(/@\S+/g, "")
+    .replace(/[\s|:·-]+$/u, "")
+    .trim();
+  return clean.length > 3 ? clean : "";
+}
 
-  // Destacado: muestra la miniatura y carga el reproductor recién al hacer clic
+const videoCache = {};
+let activeCanal = "ciou";
+
+async function getVideos(canal) {
+  if (videoCache[canal]) return videoCache[canal];
+  try {
+    const res = await fetch(`/api/videos?canal=${canal}`);
+    const videos = res.ok ? await res.json() : null;
+    if (Array.isArray(videos) && videos.length) return (videoCache[canal] = videos);
+  } catch {
+    // Sin API (local): se usan los de respaldo
+  }
+  return FALLBACK[canal];
+}
+
+function renderFeatured(video) {
+  // Muestra la miniatura y carga el reproductor recién al hacer clic
   $("featured").innerHTML = `
-    <button class="featured__media" id="featuredPlay" aria-label="Reproducir: ${escapeHtml(latest.title)}">
-      <img src="${thumb(latest.id)}" alt="">
+    <button class="featured__media" id="featuredPlay" aria-label="Reproducir: ${escapeHtml(video.title)}">
+      <img src="${thumb(video.id)}" alt="">
       <span class="featured__tag">Último video</span>
       <span class="play"><i class="fa-solid fa-play"></i></span>
     </button>
-    <h3>${escapeHtml(latest.title)}</h3>`;
+    <h3>${escapeHtml(video.title)}</h3>`;
   $("featuredPlay").addEventListener("click", (e) => {
-    e.currentTarget.innerHTML = `<iframe src="https://www.youtube.com/embed/${latest.id}?autoplay=1"
-      title="${escapeHtml(latest.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    e.currentTarget.innerHTML = `<iframe src="https://www.youtube.com/embed/${video.id}?autoplay=1"
+      title="${escapeHtml(video.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   }, { once: true });
-
-  $("videosGrid").innerHTML = rest.slice(0, 6).map((v, i) => `
-    <a class="video reveal" style="--d:${(i % 3) * 0.08}s" href="${watchUrl(v.id)}" target="_blank" rel="noopener">
-      <div class="video__thumb"><img src="${thumb(v.id)}" alt="" loading="lazy"></div>
-      <span class="video__title">${escapeHtml(v.title)}</span>
-    </a>`).join("");
-  observeReveals($("videosGrid"));
 }
 
+const card = (v, i) => {
+  const title = v.type === "short" ? cleanTitle(v.title) : v.title;
+  return `
+    <a class="video reveal${v.type === "short" ? " video--short" : ""}" style="--d:${(i % 4) * 0.06}s" href="${watchUrl(v)}" target="_blank" rel="noopener">
+      <div class="video__thumb"><img src="${thumb(v.id)}" alt="" loading="lazy"></div>
+      ${title ? `<span class="video__title">${escapeHtml(title)}</span>` : ""}
+    </a>`;
+};
+
+function renderGrid(videos, canal, skipId) {
+  const longs = videos.filter((v) => v.type !== "short" && v.id !== skipId).slice(0, 6);
+  const shorts = videos.filter((v) => v.type === "short").slice(0, 12);
+  const grid = $("videosGrid");
+  grid.innerHTML = [
+    longs.length ? `<div class="videos">${longs.map(card).join("")}</div>` : "",
+    shorts.length ? `<div class="videos videos--shorts"${longs.length ? ' style="margin-top:2.5rem"' : ""}>${shorts.map(card).join("")}</div>` : "",
+  ].join("") || `<p class="videos__empty">Todavía no hay videos.</p>`;
+  observeReveals(grid);
+
+  // "Ver todos" apunta al canal de la pestaña activa
+  $("videosMore").href = `${CANALES[canal].url}/${longs.length ? "videos" : "shorts"}`;
+}
+
+async function showTab(canal) {
+  activeCanal = canal;
+  document.querySelectorAll(".tab").forEach((t) => {
+    const on = t.dataset.canal === canal;
+    t.classList.toggle("is-active", on);
+    t.setAttribute("aria-selected", on);
+  });
+  const grid = $("videosGrid");
+  grid.classList.add("is-loading");
+  const videos = await getVideos(canal);
+  if (canal !== activeCanal) return; // el usuario cambió de pestaña mientras cargaba
+  grid.classList.remove("is-loading");
+  renderGrid(videos, canal, canal === "informes" ? featuredId : null);
+}
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.canal)));
+
+let featuredId = null;
 async function loadVideos() {
-  renderVideos(FALLBACK_VIDEOS);
-  try {
-    const res = await fetch("/api/videos");
-    if (!res.ok) return;
-    const videos = await res.json();
-    if (Array.isArray(videos) && videos.length > 1) renderVideos(videos);
-  } catch {
-    // Sin API (local): quedan los de respaldo
-  }
+  $("videosGrid").className = "videos-panel";
+  // Destacado: el último video largo de CIOU TV; si todavía no hay, el último video informe
+  const [ciou, informes] = await Promise.all([getVideos("ciou"), getVideos("informes")]);
+  const latest = ciou.find((v) => v.type !== "short") || informes[0];
+  featuredId = latest.id;
+  renderFeatured(latest);
+  showTab(activeCanal);
 }
 
 // ---------- Clima (Open-Meteo, gratis, sin API key) ----------
@@ -94,44 +178,26 @@ const item = (html, cls = "") => `<span class="wbar__item ${cls}">${html}</span>
 const WEATHER_REFRESH_MS = 10 * 60 * 1000; // cada 10 minutos, sin recargar la página
 
 async function loadWeather() {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}`
+  // Una sola consulta para todas las ciudades
+  const url = "https://api.open-meteo.com/v1/forecast"
+    + `?latitude=${CITIES.map((c) => c.lat).join(",")}&longitude=${CITIES.map((c) => c.lon).join(",")}`
     + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day"
-    + "&hourly=temperature_2m,weather_code,is_day"
-    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
-    + "&timezone=auto&forecast_days=5";
+    + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+    + "&timezone=auto&forecast_days=1";
   try {
-    const { current: c, hourly: h, daily: d } = await (await fetch(url)).json();
-    const [desc, icon] = weatherInfo(c.weather_code, c.is_day);
-
-    // Próximas horas: de a 3 horas
-    const start = h.time.findIndex((t) => t.slice(0, 13) === c.time.slice(0, 13));
-    const hours = [3, 6, 9].map((n) => {
-      const k = start + n;
-      const [, hIcon] = weatherInfo(h.weather_code[k], h.is_day[k]);
-      return item(`${hhmm(h.time[k])} <i class="fa-solid ${hIcon}"></i> <strong>${round(h.temperature_2m[k])}°</strong>`);
-    });
-
-    const days = d.time.slice(1).map((day, j) => {
-      const i = j + 1;
-      const [, dIcon] = weatherInfo(d.weather_code[i]);
-      const name = new Date(day + "T12:00").toLocaleDateString("es-AR", { weekday: "long" });
-      const rain = d.precipitation_probability_max[i];
-      return item(`<span style="text-transform:capitalize">${name}</span> <i class="fa-solid ${dIcon}"></i> <strong>${round(d.temperature_2m_max[i])}°</strong> / ${round(d.temperature_2m_min[i])}°${rain >= 30 ? ` <span class="rain"><i class="fa-solid fa-droplet"></i> ${rain}%</span>` : ""}`);
-    });
-
-    const items = [
-      item(`<i class="fa-solid ${icon}"></i> Ahora <strong>${round(c.temperature_2m)}°</strong> ${desc}`, "wbar__item--now"),
-      item(`Sensación <strong>${round(c.apparent_temperature)}°</strong>`),
-      item(`Hoy <strong>${round(d.temperature_2m_max[0])}°</strong> / ${round(d.temperature_2m_min[0])}°`),
-      item(`<i class="fa-solid fa-droplet"></i> Humedad <strong>${c.relative_humidity_2m}%</strong>`),
-      item(`<i class="fa-solid fa-wind"></i> Viento <strong>${round(c.wind_speed_10m)} km/h ${windDir(c.wind_direction_10m)}</strong>`),
-      item(`<i class="fa-solid fa-umbrella"></i> Lluvia hoy <strong>${d.precipitation_probability_max[0] ?? 0}%</strong>`),
-      ...hours,
-      item(`<i class="fa-solid fa-sun"></i> Amanecer <strong>${hhmm(d.sunrise[0])}</strong>`),
-      item(`<i class="fa-solid fa-moon"></i> Atardecer <strong>${hhmm(d.sunset[0])}</strong>`),
-      ...days,
-      item(`Actualizado ${hhmm(c.time)}`),
-    ].join("");
+    const results = await (await fetch(url)).json();
+    const items = results.map(({ current: c, daily: d }, i) => {
+      const [desc, icon] = weatherInfo(c.weather_code, c.is_day);
+      const rain = d.precipitation_probability_max[0] ?? 0;
+      return [
+        item(`<span class="wbar__city">${CITIES[i].name}</span> <i class="fa-solid ${icon}"></i> <strong>${round(c.temperature_2m)}°</strong> ${desc}`, "wbar__item--now"),
+        item(`Máx <strong>${round(d.temperature_2m_max[0])}°</strong> · Mín ${round(d.temperature_2m_min[0])}°`),
+        item(`Sensación <strong>${round(c.apparent_temperature)}°</strong>`),
+        item(`<i class="fa-solid fa-droplet"></i> Humedad <strong>${c.relative_humidity_2m}%</strong>`),
+        item(`<i class="fa-solid fa-wind"></i> <strong>${round(c.wind_speed_10m)} km/h ${windDir(c.wind_direction_10m)}</strong>`),
+        rain >= 10 ? item(`<i class="fa-solid fa-umbrella"></i> Lluvia <strong class="rain">${rain}%</strong>`) : "",
+      ].join("");
+    }).join("") + item(`Actualizado ${hhmm(results[0].current.time)}`);
 
     // Se duplica el contenido para que el loop no tenga cortes
     const track = $("wbarItems");
@@ -161,8 +227,6 @@ const revealObserver = new IntersectionObserver((entries) => {
     if (!e.isIntersecting) return;
     e.target.classList.add("is-visible");
     revealObserver.unobserve(e.target);
-    const counter = e.target.querySelector(".js-count");
-    if (counter) countUp(counter);
   });
 }, { threshold: 0.15 });
 
@@ -170,17 +234,5 @@ function observeReveals(root = document) {
   root.querySelectorAll(".reveal:not(.is-visible)").forEach((el) => revealObserver.observe(el));
 }
 observeReveals();
-
-// Contador de seguidores: de 0 al número final
-function countUp(el) {
-  const to = Number(el.dataset.to);
-  const t0 = performance.now();
-  const step = (t) => {
-    const p = Math.min((t - t0) / 1400, 1);
-    el.textContent = round(to * (1 - Math.pow(1 - p, 3)));
-    if (p < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
 
 loadVideos();

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CIOU TV</title>
-  <meta name="description" content="CIOU TV — historias, cultura y calle. Videos, programas y redes de Mati Pretto en un solo lugar.">
+  <meta name="description" content="CIOU TV — noticias, historias, cultura y calle. Videos, programas y redes en un solo lugar.">
   <link rel="icon" href="assets/logo-flat-crop.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +26,7 @@
         <a href="#programas">Programas</a>
         <a href="#redes">Redes</a>
         <a href="#publicidad">Publicitá</a>
-        <a class="btn btn--ink btn--sm nav__cta" href="https://www.youtube.com/@MatiPretto?sub_confirmation=1" target="_blank" rel="noopener">
+        <a class="btn btn--ink btn--sm nav__cta" href="https://www.youtube.com/@ciou-tv?sub_confirmation=1" target="_blank" rel="noopener">
           <i class="fa-brands fa-youtube"></i> Suscribite
         </a>
       </nav>
@@ -36,8 +36,8 @@
     </div>
 
     <!-- Barra del clima: se llena y se refresca sola desde main.js -->
-    <div class="wbar" aria-label="Clima en Córdoba">
-      <span class="wbar__label"><i class="fa-solid fa-location-dot"></i> Córdoba</span>
+    <div class="wbar" aria-label="Clima">
+      <span class="wbar__label"><i class="fa-solid fa-cloud-sun"></i> Clima</span>
       <div class="wbar__track">
         <div class="wbar__items" id="wbarItems"><span class="wbar__item">Cargando clima…</span></div>
       </div>
@@ -49,9 +49,9 @@
     <section class="hero">
       <div class="container hero__inner">
         <div class="hero__text">
-          <p class="kicker">El canal de Mati Pretto</p>
+          <p class="kicker">CIOU TV</p>
           <h1 class="hero__title"><span>Historias,</span> <span>cultura</span> <span>y</span> <span class="hero__accent">calle.</span></h1>
-          <p class="hero__lead reveal">Recorridos, charlas, comida, eventos y los programas que se vayan sumando. Todo lo de CIOU TV en un solo lugar.</p>
+          <p class="hero__lead reveal">Noticias, recorridos, charlas, eventos y los programas que se vayan sumando. Todo lo de CIOU TV en un solo lugar.</p>
           <div class="hero__ctas reveal">
             <a class="btn btn--violet" href="#videos">Ver videos</a>
             <a class="btn btn--outline" href="#programas">Programas</a>
@@ -75,10 +75,14 @@
     <section class="section" id="videos">
       <div class="container">
         <div class="section__head reveal">
-          <h2>Últimos videos</h2>
-          <a class="more" href="https://www.youtube.com/@MatiPretto/videos" target="_blank" rel="noopener">Ver todos en YouTube <i class="fa-solid fa-arrow-right"></i></a>
+          <h2>Videos</h2>
+          <a class="more" id="videosMore" href="https://www.youtube.com/@ciou-tv" target="_blank" rel="noopener">Ver todos en YouTube <i class="fa-solid fa-arrow-right"></i></a>
         </div>
-        <div class="videos" id="videosGrid"></div>
+        <div class="tabs reveal" role="tablist">
+          <button class="tab is-active" role="tab" aria-selected="true" data-canal="ciou">CIOU TV</button>
+          <button class="tab" role="tab" aria-selected="false" data-canal="informes">Video informes</button>
+        </div>
+        <div class="videos" id="videosGrid" role="tabpanel"></div>
       </div>
     </section>
 
@@ -90,6 +94,12 @@
           <p class="section__sub">Lo que sale por CIOU TV.</p>
         </div>
         <div class="programs">
+          <article class="reveal program">
+            <div class="program__cover program__cover--news"><img src="assets/cordobanews.jpg" alt="Córdoba News"></div>
+            <h3>Córdoba News</h3>
+            <p>El programa de noticias de CIOU TV. Lo más importante de Córdoba, contado corto y claro.</p>
+            <a class="program__link" href="https://www.instagram.com/cordobanews/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> @cordobanews</a>
+          </article>
           <article class="reveal program">
             <div class="program__cover program__cover--black"><img src="assets/trapandroll.jpg" alt="Trap and Roll"></div>
             <h3>Trap and Roll</h3>
@@ -111,15 +121,15 @@
       </div>
     </section>
 
-    <!-- ========== INSTAGRAM DE MATI ========== -->
+    <!-- ========== INSTAGRAM DE CIOU TV ========== -->
     <section class="ig">
       <div class="container ig__inner reveal">
         <div>
           <p class="kicker kicker--light">Reels todos los días</p>
-          <a class="ig__handle" href="https://www.instagram.com/matipretto/" target="_blank" rel="noopener">@matipretto</a>
-          <p class="ig__text">Casi <strong class="js-count" data-to="20">0</strong><strong>K</strong> personas ya siguen los reels de Mati en Instagram.</p>
+          <a class="ig__handle" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">@ciou.tv</a>
+          <p class="ig__text">Reels, noticias y lo que pasa en la calle. Seguinos en Instagram.</p>
         </div>
-        <a class="btn btn--violet" href="https://www.instagram.com/matipretto/" target="_blank" rel="noopener">
+        <a class="btn btn--violet" href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener">
           <i class="fa-brands fa-instagram"></i> Seguir en Instagram
         </a>
       </div>
@@ -137,14 +147,14 @@
             <span class="social__text"><strong>Instagram</strong><span>@ciou.tv</span></span>
             <i class="fa-solid fa-arrow-right social__go"></i>
           </a>
-          <a class="reveal social" href="https://www.tiktok.com/@matipretto.ciou" target="_blank" rel="noopener">
+          <a class="reveal social" href="https://www.tiktok.com/@ciou.tv" target="_blank" rel="noopener">
             <span class="social__icon social__icon--tt"><i class="fa-brands fa-tiktok"></i></span>
-            <span class="social__text"><strong>TikTok</strong><span>@matipretto.ciou</span></span>
+            <span class="social__text"><strong>TikTok</strong><span>@ciou.tv</span></span>
             <i class="fa-solid fa-arrow-right social__go"></i>
           </a>
-          <a class="reveal social" href="https://www.youtube.com/@MatiPretto" target="_blank" rel="noopener">
+          <a class="reveal social" href="https://www.youtube.com/@ciou-tv" target="_blank" rel="noopener">
             <span class="social__icon social__icon--yt"><i class="fa-brands fa-youtube"></i></span>
-            <span class="social__text"><strong>YouTube</strong><span>@MatiPretto</span></span>
+            <span class="social__text"><strong>YouTube</strong><span>@ciou-tv</span></span>
             <i class="fa-solid fa-arrow-right social__go"></i>
           </a>
         </div>
@@ -177,8 +187,8 @@
       <img src="assets/logo-flat-crop.jpg" alt="CIOU" class="footer__logo">
       <div class="footer__socials">
         <a href="https://www.instagram.com/ciou.tv/" target="_blank" rel="noopener" aria-label="Instagram de CIOU TV"><i class="fa-brands fa-instagram"></i></a>
-        <a href="https://www.tiktok.com/@matipretto.ciou" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-        <a href="https://www.youtube.com/@MatiPretto" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://www.tiktok.com/@ciou.tv" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="https://www.youtube.com/@ciou-tv" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
       </div>
       <small>© <span id="year"></span> CIOU TV</small>
     </div>
