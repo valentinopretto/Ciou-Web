@@ -95,8 +95,7 @@ h3 { font-size: 1.15rem; font-stretch: 110%; letter-spacing: -.01em; }
 .hero { padding: 3.5rem 0 3rem; }
 .hero__inner { display: grid; gap: 2.5rem; align-items: center; }
 @media (min-width: 960px) { .hero__inner { grid-template-columns: 1fr 1.1fr; gap: 3.5rem; } .hero { padding: 5rem 0 4rem; } }
-.hero__lead { font-size: 1.15rem; color: var(--muted); max-width: 470px; margin: 1.25rem 0 1.75rem; }
-.hero__ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
+.hero__ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 
 /* Video destacado */
 .featured { display: grid; gap: .9rem; }
